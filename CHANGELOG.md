@@ -2,6 +2,12 @@
 
 All notable changes are documented in this file.
 
+## [1.0.1] - 2026-12-07
+
+### Changed
+
+- Support Node.js 26 alongside Node.js 24 for installation, development, and CI.
+
 ## [1.0.0] - 2026-09-29
 
 ### Added

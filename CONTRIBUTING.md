@@ -7,7 +7,7 @@ maintained within the current major release.
 
 ## Local setup
 
-Development and release automation use Node.js 24 (`>=24 <25`) and npm 11.19.0.
+Development and CI support Node.js 24 and 26. Release automation uses Node.js 24 and npm 11.19.0.
 Install the committed dependency tree with:
 
 ```bash

@@ -1,6 +1,6 @@
 {
   "name": "@nipe-solutions/react-swipe-actions",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Composable swipe actions for React.",
   "license": "MIT",
   "repository": {
@@ -18,7 +18,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24 <25 || >=26 <27"
   },
   "packageManager": "npm@11.19.0",
   "files": [

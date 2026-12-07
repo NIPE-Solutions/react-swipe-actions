@@ -263,7 +263,7 @@ function validateReleaseWorkflow(workflow) {
   assert.doesNotMatch(serialized, /NODE_AUTH_TOKEN|NPM_TOKEN|secrets\./i)
 }
 
-test('quality workflow is a cancellable Node 24 npm gate', async () => {
+test('quality workflow checks Node 24 and 26', async () => {
   const workflow = await readYaml('.github/workflows/ci.yml')
   const packageJson = JSON.parse(
     await readFile(path.join(repositoryRoot, 'package.json'), 'utf8'),
@@ -279,7 +279,8 @@ test('quality workflow is a cancellable Node 24 npm gate', async () => {
   const setupNode = stepsFor(quality).find((step) =>
     step.uses?.startsWith('actions/setup-node@'),
   )
-  assert.equal(String(setupNode?.with?.['node-version']), '24')
+  assert.deepEqual(quality.strategy.matrix.node, [24, 26])
+  assert.equal(setupNode?.with?.['node-version'], '${{ matrix.node }}')
   assert.equal(setupNode?.with?.cache, 'npm')
   assert.deepEqual(runCommands(quality), ['npm ci', 'npm run check'])
   assert.match(packageJson.scripts.check, /npm run test:workflows/)

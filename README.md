@@ -103,7 +103,7 @@ see [real-device QA](docs/REAL_DEVICE_QA.md).
 
 ## Development
 
-Requires Node 24 and npm 11.
+Supports Node.js 24 and 26. The release workflow uses Node.js 24 and npm 11.
 
 ```bash
 npm install

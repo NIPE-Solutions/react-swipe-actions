@@ -56,34 +56,26 @@ export async function drag(
   return start
 }
 
-export async function browserFrameFlick(locator: Locator, dx: number) {
-  await locator.evaluate(async (surface, movement) => {
-    const box = surface.getBoundingClientRect()
-    const startX = box.left + box.width / 2
-    const startY = box.top + box.height / 2
-    const dispatch = (type: string, clientX: number, buttons: number) =>
-      surface.dispatchEvent(
-        new PointerEvent(type, {
-          bubbles: true,
-          button: type === 'pointermove' ? -1 : 0,
-          buttons,
-          cancelable: true,
-          clientX,
-          clientY: startY,
-          isPrimary: true,
-          pointerId: 71,
-          pointerType: 'mouse',
-        }),
-      )
-    const nextFrame = () =>
-      new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+export async function gotoTimedFixture(page: Page, scenario: string) {
+  const start = new Date('2026-01-01T00:00:00Z')
+  await page.clock.install({ time: start })
+  await gotoFixture(page, scenario)
+  await page.clock.pauseAt(start.getTime() + 60_000)
+}
 
-    dispatch('pointerdown', startX, 1)
-    await nextFrame()
-    dispatch('pointermove', startX + movement, 1)
-    await nextFrame()
-    dispatch('pointerup', startX + movement, 0)
-  }, dx)
+export async function timedMouseDrag(
+  page: Page,
+  surface: Locator,
+  dx: number,
+  holdMs: number,
+) {
+  const start = await pointFor(surface)
+  await page.mouse.move(start.x, start.y)
+  await page.mouse.down()
+  await page.clock.runFor(16)
+  await page.mouse.move(start.x + dx, start.y)
+  await page.clock.runFor(holdMs)
+  await page.mouse.up()
 }
 
 export async function touchDrag(

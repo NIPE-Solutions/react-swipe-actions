@@ -251,15 +251,19 @@ test('opening a grouped row closes the previously open row', async ({
   page,
 }) => {
   // Catches group coordination retaining multiple open rows.
+  const clockStart = new Date('2026-01-01T00:00:00Z')
+  await page.clock.install({ time: clockStart })
   await gotoFixture(page, 'inbox')
 
   await drag(page, page.getByTestId('row-1-drag-surface'), 104, {
     holdMs: 120,
   })
   await expectOpen(page.getByTestId('row-1'), 160)
-  await drag(page, page.getByTestId('row-2-drag-surface'), -104, {
-    holdMs: 120,
-  })
+  await page.clock.pauseAt(clockStart.getTime() + 60_000)
+  await beginDrag(page, page.getByTestId('row-2-drag-surface'), -104)
+  await page.clock.runFor(120)
+  await page.mouse.up()
+  await page.clock.runFor(32)
 
   const closingOffset = await offset(page.getByTestId('row-1'))
   expect(closingOffset).toBeGreaterThan(0)
@@ -268,6 +272,7 @@ test('opening a grouped row closes the previously open row', async ({
     'data-state',
     'settling',
   )
+  await page.clock.resume()
   await expectClosed(page.getByTestId('row-1'))
   await expectOpen(page.getByTestId('row-2'), -144)
 })

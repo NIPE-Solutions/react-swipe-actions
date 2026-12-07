@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   chromium:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -54,7 +54,7 @@ jobs:
           retention-days: 7
 
   firefox:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -93,7 +93,7 @@ jobs:
           retention-days: 7
 
   webkit:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - name: Check out repository

@@ -19,6 +19,7 @@ const repositoryRoot = path.resolve(import.meta.dirname, '..')
 const packageMetadata = JSON.parse(
   await readFile(path.join(repositoryRoot, 'package.json'), 'utf8'),
 )
+const ciRunner = "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}"
 const releaseTarball = `nipe-solutions-react-swipe-actions-${packageMetadata.version}.tgz`
 
 async function readYaml(relativePath) {
@@ -64,6 +65,7 @@ function validateBrowserWorkflow(workflow) {
 
   for (const browser of browserNames) {
     const job = workflow.jobs[browser]
+    assert.equal(job['runs-on'], ciRunner)
     assert.equal(job['continue-on-error'], undefined)
     assert.equal(job.strategy, undefined, `${browser} must be an isolated job`)
     assert.ok(job['timeout-minutes'] <= 30)
@@ -139,6 +141,8 @@ function validateReleaseWorkflow(workflow) {
   const publish = workflow.jobs.publish
   assert.ok(verify)
   assert.ok(publish)
+  assert.equal(verify['runs-on'], 'ubuntu-24.04')
+  assert.equal(publish['runs-on'], 'ubuntu-24.04')
   assert.equal(
     verify.if,
     "github.event_name != 'release' || github.event.release.tag_name != 'v0.1.0-alpha.0'",
@@ -275,6 +279,7 @@ test('quality workflow checks Node 24 and 26', async () => {
   assert.deepEqual(Object.keys(workflow.jobs), ['quality'])
 
   const quality = workflow.jobs.quality
+  assert.equal(quality['runs-on'], ciRunner)
   assert.ok(quality['timeout-minutes'] <= 20)
   const setupNode = stepsFor(quality).find((step) =>
     step.uses?.startsWith('actions/setup-node@'),

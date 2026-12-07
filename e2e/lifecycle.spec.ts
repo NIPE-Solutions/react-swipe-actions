@@ -8,7 +8,6 @@ import {
   expectOpen,
   gotoFixture,
   offset,
-  pointFor,
 } from './helpers'
 
 function pageErrors(page: Page) {
@@ -102,21 +101,29 @@ test('a new grab interrupts settling from the visible coordinate', async ({
 }) => {
   // Catches a settling interruption snapping to stale logical state.
   const errors = pageErrors(page)
+  const clockStart = new Date('2026-01-01T00:00:00Z')
+  await page.clock.install({ time: clockStart })
   await gotoFixture(page, 'lifecycle')
   const root = page.getByTestId('lifecycle-row')
   const surface = page.getByTestId('lifecycle-row-drag-surface')
-  const start = await pointFor(surface)
 
-  await drag(page, surface, 74, { holdMs: 120 })
+  await page.clock.pauseAt(clockStart.getTime() + 60_000)
+  const start = await beginDrag(page, surface, 74)
+  await page.clock.runFor(120)
+  await page.mouse.up()
+  await page.clock.runFor(32)
+  await expect(root).toHaveAttribute('data-state', 'settling')
   const settlingOffset = await offset(root)
   expect(settlingOffset).toBeGreaterThan(0)
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x - 24, start.y, { steps: 6 })
+  await page.clock.runFor(16)
   await expect(root).toHaveAttribute('data-state', 'dragging')
   await expect.poll(() => offset(root)).toBeLessThan(settlingOffset)
   await interruptWithPointerCancel(page.getByTestId('lifecycle-row-content'))
   await page.mouse.up()
+  await page.clock.resume()
 
   await expectClosed(root)
   expect(errors).toEqual([])

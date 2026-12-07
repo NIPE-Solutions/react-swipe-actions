@@ -2,25 +2,26 @@ import { expect, test } from '@playwright/test'
 
 import {
   beginDrag,
-  browserFrameFlick,
   drag,
   expectClosed,
   expectOpen,
   gotoFixture,
+  gotoTimedFixture,
   offset,
   pointFor,
+  timedMouseDrag,
 } from './helpers'
 
 test('a slow partial swipe below threshold settles closed', async ({
   page,
 }) => {
   // Catches a deliberate short drag jumping to closed on release.
-  await gotoFixture(page, 'inbox')
+  await gotoTimedFixture(page, 'inbox')
   const root = page.getByTestId('row-1')
   const surface = page.getByTestId('row-1-drag-surface')
 
   await beginDrag(page, surface, 36)
-  await page.waitForTimeout(140)
+  await page.clock.runFor(140)
   const releaseOffset = await offset(root)
   await root.evaluate((element) => {
     const tracked = element as HTMLElement & {
@@ -41,6 +42,7 @@ test('a slow partial swipe below threshold settles closed', async ({
     })
   })
   await page.mouse.up()
+  await page.clock.runFor(1_000)
 
   await expectClosed(root)
   const returnOffsets = await root.evaluate((element) => {
@@ -78,10 +80,16 @@ test('a distance swipe opens the complete unequal-width leading side', async ({
 
 test('a short fast flick opens by velocity', async ({ page }) => {
   // Catches release resolution ignoring recent pointer velocity.
-  await gotoFixture(page, 'inbox')
+  await gotoTimedFixture(page, 'inbox')
   const root = page.getByTestId('row-1')
+  const surface = page.getByTestId('row-1-drag-surface')
 
-  await browserFrameFlick(page.getByTestId('row-1-drag-surface'), 48)
+  await timedMouseDrag(page, surface, 48, 120)
+  await page.clock.runFor(1_000)
+  await expectClosed(root)
+
+  await timedMouseDrag(page, surface, 48, 16)
+  await page.clock.runFor(1_000)
 
   await expectOpen(root, 160)
 })

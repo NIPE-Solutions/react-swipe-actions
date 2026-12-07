@@ -3,11 +3,12 @@ import type { Locator, Page } from '@playwright/test'
 
 import {
   beginDrag,
-  drag,
   expectClosed,
   expectOpen,
   gotoFixture,
+  gotoTimedFixture,
   offset,
+  timedMouseDrag,
 } from './helpers'
 
 function pageErrors(page: Page) {
@@ -208,14 +209,16 @@ test('rapid repeated swipes settle once without page errors', async ({
 }) => {
   // Catches stale animation completions winning over later swipe sessions.
   const errors = pageErrors(page)
-  await gotoFixture(page, 'lifecycle')
+  await gotoTimedFixture(page, 'lifecycle')
   const root = page.getByTestId('lifecycle-row')
   const surface = page.getByTestId('lifecycle-row-drag-surface')
 
-  await drag(page, surface, 74)
-  await drag(page, surface, -164)
-  await drag(page, surface, 164)
-  await drag(page, surface, -164, { holdMs: 120 })
+  await timedMouseDrag(page, surface, 74, 16)
+  await expect(root).toHaveAttribute('data-state', 'settling')
+  await timedMouseDrag(page, surface, -164, 16)
+  await timedMouseDrag(page, surface, 164, 16)
+  await timedMouseDrag(page, surface, -164, 120)
+  await page.clock.runFor(1_000)
 
   await expectOpen(root, -88)
   await expect(page.getByTestId('lifecycle-action-count')).toHaveText('0')

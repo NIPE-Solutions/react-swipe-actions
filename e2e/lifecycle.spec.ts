@@ -17,27 +17,35 @@ function pageErrors(page: Page) {
   return errors
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('gotpointercapture', (event) => {
+      if (event.target instanceof HTMLElement) {
+        event.target.dataset.capturedPointerId = String(event.pointerId)
+      }
+    })
+  })
+})
+
 async function capturedPointerId(content: Locator) {
   return content.evaluate((element) => {
-    for (let pointerId = 0; pointerId <= 32; pointerId += 1) {
-      if ((element as HTMLElement).hasPointerCapture(pointerId)) {
-        return pointerId
-      }
+    const id = element.getAttribute('data-captured-pointer-id')
+    if (id === null || !element.hasPointerCapture(Number(id))) {
+      throw new Error('Expected the content to hold native pointer capture')
     }
-    return null
+    return Number(id)
   })
 }
 
 async function interruptWithPointerCancel(content: Locator) {
   const pointerId = await capturedPointerId(content)
-  expect(pointerId).not.toBeNull()
   await content.evaluate((element, activePointerId) => {
     element.dispatchEvent(
       new PointerEvent('pointercancel', {
         bubbles: true,
         cancelable: false,
         isPrimary: true,
-        pointerId: activePointerId!,
+        pointerId: activePointerId,
         pointerType: 'mouse',
       }),
     )
@@ -71,9 +79,8 @@ test('native lost pointer capture cancels the active drag', async ({
 
   await beginDrag(page, page.getByTestId('lifecycle-row-drag-surface'), 96)
   const pointerId = await capturedPointerId(content)
-  expect(pointerId).not.toBeNull()
   await content.evaluate((element, activePointerId) => {
-    ;(element as HTMLElement).releasePointerCapture(activePointerId!)
+    ;(element as HTMLElement).releasePointerCapture(activePointerId)
   }, pointerId)
   await page.mouse.up()
 

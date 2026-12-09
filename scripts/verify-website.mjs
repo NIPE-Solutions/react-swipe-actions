@@ -396,7 +396,9 @@ async function verifyPrimaryDemo(page) {
     () => second.getAttribute('data-state'),
     (state) => state === 'closed',
   )
-  await drag(second, -310)
+  const secondBox = await second.boundingBox()
+  assert.ok(secondBox, 'The full-swipe row is visible')
+  await drag(second, -secondBox.width * 0.8)
   assert.equal(
     await waitFor(
       () => deleteCount.textContent(),

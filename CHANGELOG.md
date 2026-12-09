@@ -2,6 +2,12 @@
 
 All notable changes are documented in this file.
 
+## [1.0.2] - 2026-12-09
+
+### Fixed
+
+- Keep an uncontrolled row closed during a group handoff when React takes longer to commit the state change.
+
 ## [1.0.1] - 2026-12-07
 
 ### Changed

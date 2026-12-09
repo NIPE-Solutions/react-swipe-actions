@@ -275,7 +275,7 @@ describe('SwipeActions pointer gestures', () => {
     expect(frames.pending()).toBe(1)
     frames.advance(16)
     expect(row.root).toHaveStyle({ '--swipe-actions-offset': '45px' })
-    expect(row.content.style.transform).toBe('translate3d(45px, 0, 0)')
+    expect(row.content).toHaveStyle({ transform: 'translate3d(45px, 0, 0)' })
     expect(row.root).toHaveAttribute('data-state', 'dragging')
     expect(row.onOpenSideChange).not.toHaveBeenCalled()
 

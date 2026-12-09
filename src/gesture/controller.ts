@@ -50,6 +50,7 @@ export interface GestureMotion {
 export interface GestureControllerOptions {
   motion: GestureMotion
   isDisabled(): boolean
+  isControlled(): boolean
   getOpenSide(): SwipeActionsOpenSide
   getOpenThreshold(): number
   getFullSwipeThreshold(): number
@@ -187,9 +188,11 @@ export function createGestureController(
     requestedSide: SwipeActionsOpenSide,
   ) => {
     clearAuthorityReconcile()
+    if (!options.isControlled()) return
+
     authorityReconcileTimer = setTimeout(() => {
       authorityReconcileTimer = null
-      if (generation !== settleGeneration) return
+      if (generation !== settleGeneration || !options.isControlled()) return
 
       const authoritativeSide = options.getOpenSide()
       if (authoritativeSide === requestedSide) return

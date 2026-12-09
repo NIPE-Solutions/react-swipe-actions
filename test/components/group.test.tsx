@@ -241,6 +241,29 @@ describe('Group', () => {
     expect(rows.firstChange).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps an uncontrolled row closed while React batches the handoff', async () => {
+    const rows = await renderRows(false)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      dispatchPointer(rows.secondContent, 'pointerdown', 0, 1)
+      dispatchPointer(rows.secondContent, 'pointermove', 50, 10)
+      dispatchPointer(rows.secondContent, 'pointerup', 50, 200)
+
+      frames.advance(60)
+      await act(async () => {
+        frames.advance(400)
+        await vi.advanceTimersByTimeAsync(0)
+        expect(rows.firstChange).toHaveBeenCalledExactlyOnceWith(null)
+        expect(rows.firstRoot).toHaveAttribute('data-state', 'closed')
+        await vi.advanceTimersByTimeAsync(60)
+        expect(rows.firstRoot).toHaveAttribute('data-state', 'closed')
+        expect(rows.firstRoot).toHaveStyle('--swipe-actions-offset: 0px')
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('coordinates a controlled opening intent once while the prop stays authoritative', async () => {
     // Catches controlled successors skipping early coordination or duplicating peer closes.
     const rows = await renderRows(true)

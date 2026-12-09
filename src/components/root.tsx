@@ -201,6 +201,7 @@ export const Root = forwardRef<SwipeActionsHandle, SwipeActionsRootProps>(
       gestureRef.current = createGestureController({
         motion: motionRef.current,
         isDisabled: () => disabledRef.current,
+        isControlled: () => controlledRef.current,
         getOpenSide: () => openSideRef.current,
         getOpenThreshold: () => openThresholdRef.current,
         getFullSwipeThreshold: () => fullSwipeThresholdRef.current,
